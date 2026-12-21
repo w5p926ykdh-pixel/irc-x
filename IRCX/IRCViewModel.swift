@@ -137,9 +137,9 @@ private struct IRCLine {
             if let space = rest.firstIndex(of: " ") { p = String(rest[rest.index(after: rest.startIndex)..<space]); rest = rest[rest.index(after: space)...] }
         }
         let trailingValue: String?
-        if let colon = rest.firstIndex(of: " :") {
-            trailingValue = String(rest[rest.index(colon, offsetBy: 2)...])
-            rest = rest[..<colon]
+        if let colon = rest.range(of: " :") {
+            trailingValue = String(rest[colon.upperBound...])
+            rest = rest[..<colon.lowerBound]
         } else { trailingValue = nil }
         let tokens = rest.split(separator: " ").map(String.init)
         prefix = p
