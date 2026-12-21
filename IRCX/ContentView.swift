@@ -1,4 +1,5 @@
 import SwiftUI
+import UIKit
 
 /// IRC adaptation of the Element X room experience:
 /// split-view navigation, compact room header, timeline-style messages,
@@ -70,11 +71,19 @@ struct ContentView: View {
         List(selection: selectedChannelBinding) {
             Section {
                 if model.channels.isEmpty {
-                    ContentUnavailableView(
-                        "No channels yet",
-                        systemImage: "number",
-                        description: Text("Connect to a network, then join a channel.")
-                    )
+                    VStack(spacing: 8) {
+                        Image(systemName: "number")
+                            .font(.title2)
+                            .foregroundStyle(.secondary)
+                        Text("No channels yet")
+                            .font(.subheadline.weight(.medium))
+                        Text("Connect to a network, then join a channel.")
+                            .font(.caption)
+                            .foregroundStyle(.secondary)
+                            .multilineTextAlignment(.center)
+                    }
+                    .frame(maxWidth: .infinity)
+                    .padding(.vertical, 22)
                     .listRowBackground(Color.clear)
                 } else {
                     ForEach(model.channels, id: \.self) { channel in
@@ -246,11 +255,17 @@ struct ContentView: View {
             ScrollView {
                 LazyVStack(alignment: .leading, spacing: 18) {
                     if (model.messages[model.selectedChannel] ?? []).isEmpty {
-                        ContentUnavailableView(
-                            "No messages",
-                            systemImage: "text.bubble",
-                            description: Text("Messages in this channel will appear here.")
-                        )
+                        VStack(spacing: 8) {
+                            Image(systemName: "text.bubble")
+                                .font(.title2)
+                                .foregroundStyle(.secondary)
+                            Text("No messages")
+                                .font(.subheadline.weight(.medium))
+                            Text("Messages in this channel will appear here.")
+                                .font(.caption)
+                                .foregroundStyle(.secondary)
+                        }
+                        .frame(maxWidth: .infinity)
                         .padding(.top, 70)
                     }
 
@@ -265,7 +280,7 @@ struct ContentView: View {
                 .frame(maxWidth: .infinity)
             }
             .scrollDismissesKeyboard(.interactively)
-            .onChange(of: model.messages[model.selectedChannel]?.count ?? 0) { _, _ in
+            .onChange(of: model.messages[model.selectedChannel]?.count ?? 0) { _ in
                 guard let last = model.messages[model.selectedChannel]?.last else { return }
                 withAnimation(.easeOut(duration: 0.2)) {
                     proxy.scrollTo(last.id, anchor: .bottom)
