@@ -23,9 +23,17 @@ jobs:
             -configuration Release \
             -derivedDataPath build/DerivedData \
             CODE_SIGNING_ALLOWED=NO
-      - name: Upload app bundle
+      - name: Package IPA
+        run: |
+          APP_PATH="build/DerivedData/Build/Products/Release-iphoneos/IRC X.app"
+          test -d "$APP_PATH"
+          mkdir -p build/ipa/Payload
+          cp -R "$APP_PATH" build/ipa/Payload/
+          cd build/ipa
+          /usr/bin/zip -qry "../../IRC-X-unsigned.ipa" Payload
+      - name: Upload IPA
         uses: actions/upload-artifact@v4
         with:
-          name: IRC-X-iOS-app
-          path: build/DerivedData/Build/Products/Release-iphoneos/IRC X.app
+          name: IRC-X-unsigned-IPA
+          path: IRC-X-unsigned.ipa
           if-no-files-found: error
